@@ -1,0 +1,6 @@
+node_modules/
+dist/
+app/dist/
+data/matches.json
+*.log
+.env

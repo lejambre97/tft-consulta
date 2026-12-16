@@ -1,0 +1,48 @@
+{
+  "name": "tft-consulta",
+  "productName": "TFT Consulta",
+  "version": "0.3.0",
+  "description": "Consulta rápida de composições, unidades, traits e itens de TFT, em overlay estático.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "build": {
+    "appId": "local.tftconsulta",
+    "files": [
+      "**/*",
+      "!dist/**"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis"
+      ]
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "TFT-Consulta-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "lejambre97",
+        "repo": "tft-consulta",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.0"
+  }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
+<title>TFT Consulta</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="shell">
+  <header id="bar">
+    <strong>TFT Consulta</strong>
+    <span id="meta"></span>
+    <span class="spacer"></span>
+    <button id="btn-op" title="Transparência (Alt+W)">◐</button>
+    <button id="btn-hide" title="Esconder (Alt+Q)">–</button>
+    <button id="btn-quit" title="Fechar">×</button>
+  </header>
+  <nav id="tabs">
+    <button data-tab="comps" class="on">Comps</button>
+    <button data-tab="guias">Guias</button>
+    <button data-tab="pecas">Peças</button>
+    <button data-tab="unidades">Unidades</button>
+    <button data-tab="traits">Traits</button>
+    <button data-tab="itens">Itens</button>
+    <button data-tab="pos">Pós-jogo</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+  <div id="searchrow"><input id="q" placeholder="Buscar unidade, trait, item ou comp (Alt+F)" autocomplete="off"></div>
+  <main id="view"></main>
+  <footer id="foot"><span id="fonte"></span> · Conteúdo estático. Não lê a partida.</footer>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
