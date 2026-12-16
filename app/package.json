@@ -1,7 +1,7 @@
 {
   "name": "tft-consulta",
   "productName": "TFT Consulta",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Consulta rápida de composições, unidades, traits e itens de TFT, em overlay estático.",
   "main": "main.js",
   "scripts": {
