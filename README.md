@@ -27,7 +27,7 @@ node build-data.mjs
 `build-data.mjs` junta com o Data Dragon (pt_BR) e gera `app/data/app-data.json` + ícones.
 
 ## Publicar uma versão nova
-Aumente `version` em `app/package.json`, faça commit e crie a tag `vX.Y.Z`. O GitHub Actions monta o instalador e publica no Releases; os apps instalados baixam sozinhos.
+Aumente `version` em `app/package.json` e faça push na `main`. O GitHub Actions monta o instalador e publica no Releases; os apps instalados baixam sozinhos.
 
 ## Desenvolver
 ```
