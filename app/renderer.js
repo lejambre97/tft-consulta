@@ -1,7 +1,7 @@
 // Interface do overlay. Tudo vem de data/app-data.json (gerado pelo coletor).
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let pecas = [];
+let pecas = [], itemCat = 'completo';
 let D, S, tab = 'comps', costFilter = 0, open = new Set(), fonte = 'metatft', rank = 'platina';
 
 const nm = id => D.nomes[id] || D.nomes[id.replace(/_(HeroAugment|UniqueTrait|SuperstarTrait)$/, '')] || id.replace(/^(DA|TFT\d*)_(19_)?/, '').replace(/19(_.*)?$/, '').replace(/_/g, ' ');
@@ -132,7 +132,21 @@ const views = {
       </div>`).join('');
   },
   itens() {
-    return D.itens.filter(i => match(i.nome)).map(i => `<div class="card"><div class="row">${img(i.id)}<div><div class="title">${esc(i.nome)}</div>${stats(i)}</div></div></div>`).join('');
+    const M = S.metatft;
+    const fonteItens = M?.itens?.length ? M.itens : D.itens;
+    const cat = id => /Emblem/.test(id) ? 'emblema' : /Radiant/.test(id) ? 'radiante' : /Artifact/.test(id) ? 'artefato' : /Component/.test(id) ? 'componente' : 'completo';
+    const CATS = [['todos', 'Todos'], ['completo', 'Completos'], ['radiante', 'Radiantes'], ['artefato', 'Artefatos'], ['emblema', 'Emblemas']];
+    const f = `<div class="filters">${CATS.map(([k, l]) => `<button data-cat="${k}" class="${itemCat === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="stats" style="margin-bottom:6px">${M?.itens?.length ? `MetaTFT · Platina+ · patch ${esc(M.patch)}` : 'Nossa base (Riot)'} · clique no item para ver em quais campeões ele rende mais</div>`;
+    const list = fonteItens.filter(i => (itemCat === 'todos' || cat(i.id) === itemCat) && match(nm(i.id)));
+    return f + list.map(i => {
+      const tl = M?.itensCampeoes?.[i.id] || [];
+      return `<div class="card click" data-open="i${esc(i.id)}"><div class="row">${img(i.id)}<div><div class="title">${esc(nm(i.id))}</div>${stats(i)}</div></div>
+        ${open.has('i' + i.id) ? `<div class="detail">${tl.length ? ['S', 'A', 'B', 'C'].map(t => { const us = tl.filter(r => r.tier === t); return us.length ? `
+          <div class="tierrow"><span class="tier ${t}">${t}</span><div class="row">${us.map(r => `<span class="unit" title="${esc(nm(r.unidade))}: média ${r.media} com o item${r.delta != null ? ` (${r.delta > 0 ? '+' : ''}${r.delta} vs. a média do campeão)` : ''} · ${fmtN(r.jogos)} jogos">${img(r.unidade, 'cost' + cost(r.unidade))}<span>${esc(nm(r.unidade))}</span><span class="${r.delta < 0 ? 'good' : 'bad'}">${r.media}</span></span>`).join('')}</div></div>` : ''; }).join('') +
+          '<div class="muted" style="font-size:10.5px;margin-top:4px">Número = colocação média do campeão com esse item (menor é melhor). Passe o mouse para ver a diferença para a média do campeão.</div>'
+          : '<div class="muted">Sem amostra suficiente de campeões com esse item.</div>'}</div>` : ''}
+      </div>`; }).join('');
   },
   async pos() {
     $('#view').innerHTML = '<div class="empty">Carregando suas partidas…</div>';
@@ -176,6 +190,7 @@ document.addEventListener('click', async e => {
   const c = e.target.closest('[data-cost]'); if (c) { costFilter = +c.dataset.cost; return render(); }
   const pc = e.target.closest('[data-peca]'); if (pc) { const id = pc.dataset.peca; pecas = pecas.includes(id) ? pecas.filter(x => x !== id) : [...pecas, id]; return render(); }
   if (e.target.id === 'limpar') { e.preventDefault(); pecas = []; return render(); }
+  const ct = e.target.closest('[data-cat]'); if (ct) { itemCat = ct.dataset.cat; open.clear(); return render(); }
   const f = e.target.closest('[data-fonte]'); if (f) { fonte = f.dataset.fonte; open.clear(); return render(); }
   if (e.target.closest('[data-stop]') || e.target.id === 'rank') return;
   const o = e.target.closest('[data-open]'); if (o) { const id = o.dataset.open; open.has(id) ? open.delete(id) : open.add(id); return render(); }

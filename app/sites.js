@@ -33,6 +33,37 @@ async function fetchMetaTFT() {
     stats.patch = s.resolved_patch?.patch;
     for (const r of s.results) if (r.cluster) (stats[r.cluster] ??= {})[k] = placeStats(r.places);
   }
+  // Itens x campeões: soma as builds de todas as comps e compara com a média geral do campeão.
+  const [builds, ui, its] = await Promise.all([
+    getJson(`${MT}/comp_builds?cluster_id=${data.cluster_id}`, mh),
+    getJson(`${MT}/unit_items_processed`, mh),
+    getJson(`https://api-hc.metatft.com/tft-stat-api/items?queue=1100&patch=current&days=3&rank=${RANKS.platina}&permit_filter_adjustment=true`, mh),
+  ]);
+  const base = {};
+  for (const u of Object.values(ui.units || {})) base[u.unit] = u.avg;
+  const par = {};
+  const vistos = new Set();
+  for (const cl of Object.values(builds.results || {})) for (const b of cl.builds || []) {
+    const chave = `${b.cluster}|${b.unit}|${b.buildName.join('|')}`;
+    if (vistos.has(chave)) continue; vistos.add(chave);
+    for (const it of new Set(b.buildName)) {
+      const k = `${it}|${b.unit}`; const x = par[k] ??= { n: 0, soma: 0 };
+      x.n += b.count; x.soma += b.avg * b.count;
+    }
+  }
+  const itensCampeoes = {};
+  for (const [k, x] of Object.entries(par)) {
+    if (x.n < 300) continue;
+    const [it, un] = k.split('|'); const media = x.soma / x.n;
+    (itensCampeoes[it] ??= []).push({ unidade: un, jogos: x.n, media: +media.toFixed(2), delta: base[un] ? +(media - base[un]).toFixed(2) : null });
+  }
+  for (const l of Object.values(itensCampeoes)) {
+    l.sort((a, b) => a.media - b.media);
+    l.forEach((r, i) => { const q = i / l.length; r.tier = q < .15 ? 'S' : q < .4 ? 'A' : q < .7 ? 'B' : 'C'; });
+  }
+  const itens = (its.results || []).map(i => ({ id: i.itemName, ...placeStats([...i.places, i.places.reduce((a, b) => a + b, 0)]) }))
+    .filter(i => i.jogos >= 500).sort((a, b) => a.colocacaoMedia - b.colocacaoMedia);
+
   const comps = Object.values(det).map(c => {
     const id = String(c.Cluster);
     const units = c.units_string.split(',').map(s => s.trim()).filter(Boolean);
@@ -49,7 +80,7 @@ async function fetchMetaTFT() {
       tendencia: (c.trends || []).map(t => ({ dia: t.day.slice(0, 10), media: t.avg, pick: +(t.pick * 100).toFixed(1) })),
     };
   }).filter(c => c.stats.platina?.jogos >= 300);
-  return { atualizado: new Date(data.results.data?.updated || Date.now()).toISOString(), patch: stats.patch, set: data.tft_set, amostra, comps };
+  return { atualizado: new Date(data.results.data?.updated || Date.now()).toISOString(), patch: stats.patch, set: data.tft_set, amostra, comps, itens, itensCampeoes };
 }
 
 async function fetchAcademy(setNum = 19) {

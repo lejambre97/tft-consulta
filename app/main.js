@@ -69,7 +69,7 @@ ipcMain.handle('sites', async (_, forcar) => {
   let atual = null;
   try { atual = JSON.parse(fs.readFileSync(cache, 'utf8')); } catch {}
   const idade = atual ? Date.now() - new Date(atual.buscadoEm).getTime() : Infinity;
-  if (forcar || idade > 3 * 3600e3) {
+  if (forcar || idade > 3 * 3600e3 || !atual?.metatft?.itensCampeoes) {
     try {
       const novo = await require('./sites.js').fetchAll(19);
       for (const k of ['metatft', 'academy']) if (novo[k].erro && atual?.[k] && !atual[k].erro) novo[k] = { ...atual[k], aviso: 'Falha ao atualizar: ' + novo[k].erro };

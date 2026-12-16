@@ -58,3 +58,4 @@ select.mini { background: var(--card); color: var(--tx); border: 1px solid var(-
 .unit.pick.sel { opacity: 1; } .unit.pick.sel .ic { box-shadow: 0 0 0 2px var(--acc); }
 .falta .ic { opacity: .35; filter: grayscale(1); }
 a { color: var(--acc); }
+.tierrow { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0; } .tierrow .unit .good, .tierrow .unit .bad { font-size: 9.5px; }
